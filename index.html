@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScratchGPU v0.1 — CPU vs GPU Canlı Yarış &amp; Mini-GPU Simülatörü</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Üst Çubuk -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon">⚡</span>
+          <div>
+            <h1>ScratchGPU <span class="badge">v0.1</span></h1>
+            <p class="subtitle">Sıfırdan Açık Kaynak Mini-GPU</p>
+          </div>
+        </div>
+
+        <!-- Sade / Uzman Mod Geçişi -->
+        <div class="mode-switch">
+          <button id="mode-simple" class="mode-btn active">👁️ Sade Görünüm (CPU vs GPU)</button>
+          <button id="mode-expert" class="mode-btn">🔧 Uzman Kokpiti (16-Bit Assembly)</button>
+        </div>
+      </header>
+
+      <!-- ========================================================= -->
+      <!-- 1) SADE GÖRÜNÜM — CPU vs GPU CANLI YARIŞI                 -->
+      <!-- ========================================================= -->
+      <main id="simple-view" class="simple-view">
+        <section class="race-controls-bar">
+          <div class="race-tabs">
+            <button class="race-tab active" data-race="add">➕ 1. 8 Sayıyı Topla (A + B)</button>
+            <button class="race-tab" data-race="ai">🤖 2. Yapay Zeka Hesabı (w × x + b)</button>
+            <button class="race-tab" data-race="ifelse">⚡ 3. if-else Tuzağı (Warp Divergence)</button>
+          </div>
+
+          <div class="btn-group">
+            <button id="race-start" class="btn btn-accent">▶ Yarışı Başlat</button>
+            <button id="race-step" class="btn btn-primary">⏭ 1 Tur İlerle</button>
+            <button id="race-reset" class="btn btn-ghost">↺ Sıfırla</button>
+          </div>
+        </section>
+
+        <section id="race-banner" class="race-banner">
+          <strong id="race-banner-title">Hazır!</strong>
+          <span id="race-banner-desc">Yukarıdan "▶ Yarışı Başlat" tuşuna bas ve 1 Usta (CPU) ile 8 Çırağın (GPU) farkını canlı izle.</span>
+        </section>
+
+        <section class="race-arena">
+          <!-- SOL: CPU (1 Usta) -->
+          <div class="arena-card arena-cpu">
+            <div class="arena-head">
+              <div>
+                <h2>🧠 CPU — 1 Usta (Tek Tek Yapar)</h2>
+                <p class="arena-sub">Her turda sadece 1 kutuyu hesaplayabilir</p>
+              </div>
+              <div class="turn-pill mono" id="cpu-turn-pill">Tur: 0 / 8</div>
+            </div>
+
+            <div class="progress-track">
+              <div id="cpu-progress" class="progress-fill fill-cpu" style="width: 0%"></div>
+            </div>
+
+            <div id="cpu-chef-msg" class="chef-box chef-cpu">⏳ Başlamayı bekliyor...</div>
+            <div id="cpu-slots" class="slots-grid"></div>
+          </div>
+
+          <!-- SAĞ: GPU (8 Çırak + 1 Megafonlu Şef) -->
+          <div class="arena-card arena-gpu">
+            <div class="arena-head">
+              <div>
+                <h2>⚡ ScratchGPU — 8 Çırak (Aynı Anda Yapar)</h2>
+                <p class="arena-sub">1 Megafonlu Şef tek emir verir, 8 çırak aynı anda çalışır (SIMT)</p>
+              </div>
+              <div class="turn-pill turn-gpu mono" id="gpu-turn-pill">Tur: 0 / 1</div>
+            </div>
+
+            <div class="progress-track">
+              <div id="gpu-progress" class="progress-fill fill-gpu" style="width: 0%"></div>
+            </div>
+
+            <div id="gpu-chef-msg" class="chef-box chef-gpu">📢 Şef hazır — emir bekleniyor...</div>
+            <div id="gpu-slots" class="slots-grid"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ========================================================= -->
+      <!-- 2) UZMAN KOKPİTİ — 16-BİT ASSEMBLY & BELLEK SİMÜLATÖRÜ   -->
+      <!-- ========================================================= -->
+      <div id="expert-view" class="hidden">
+        <div class="expert-toolbar">
+          <select id="preset-select" class="select-input" title="Hazır Örnek Programlar"></select>
+          <select id="latency-select" class="select-input" title="Bellek Gecikme Modu">
+            <option value="edu">Eğitim Hızı (1 / 2 / 10 cyc)</option>
+            <option value="real">Gerçek Fizik (1 / 10 / 400 cyc)</option>
+          </select>
+          <div class="btn-group">
+            <button id="btn-step-inst" class="btn btn-primary">⏭ +1 Komut</button>
+            <button id="btn-step-cycle" class="btn btn-secondary">+1 Cycle</button>
+            <button id="btn-run" class="btn btn-accent">▶ Otomatik</button>
+            <button id="btn-reset" class="btn btn-ghost">↺ Sıfırla</button>
+          </div>
+        </div>
+
+        <section id="narrator-bar" class="narrator-bar">
+          <div class="narrator-left">
+            <span id="narrator-badge" class="narrator-badge">HAZIR</span>
+            <div>
+              <div id="narrator-title" class="narrator-title">Başlamak için "⏭ +1 Komut" tuşuna bas!</div>
+              <div id="narrator-sub" class="narrator-sub"></div>
+            </div>
+          </div>
+          <div class="narrator-metrics">
+            <div class="mini-stat">
+              <span class="mini-label">SAAT VURUŞU</span>
+              <span id="kpi-cycle" class="mini-val mono">0</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">HIZLANMA</span>
+              <span id="kpi-speedup" class="mini-val mono text-emerald">1.00×</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-label">16-BİT MAKİNE KODU</span>
+              <span id="kpi-binary" class="mini-bin mono">0000 000 000 000 000</span>
+            </div>
+          </div>
+        </section>
+
+        <main class="workbench">
+          <section class="panel panel-code">
+            <div class="panel-head">
+              <h2>1. Emir Listesi</h2>
+              <div class="tab-switch">
+                <button id="tab-steps" class="tab-btn active">Adımlar</button>
+                <button id="tab-edit" class="tab-btn">Kod Düzenle</button>
+              </div>
+            </div>
+            <div id="view-steps" class="steps-view">
+              <div id="program-list" class="program-list"></div>
+            </div>
+            <div id="view-edit" class="edit-view hidden">
+              <textarea id="code-editor" class="code-editor mono" spellcheck="false"></textarea>
+              <div id="error-box" class="error-box hidden"></div>
+              <button id="btn-assemble" class="btn btn-primary" style="width: 100%;">Derle &amp; GPU'ya Yükle</button>
+            </div>
+          </section>
+
+          <section class="panel panel-chip">
+            <div class="panel-head">
+              <h2>2. GPU Çipi — 1 Şef + 8 Çırak</h2>
+              <span id="chip-status-pill" class="pill pill-ready">HAZIR</span>
+            </div>
+            <div id="cu-banner" class="cu-banner">
+              <div class="cu-label">📢 KONTROL BİRİMİ (CU)</div>
+              <div id="cu-broadcast" class="cu-broadcast mono">Hazır</div>
+              <div id="stall-bar-wrap" class="stall-bar-wrap hidden">
+                <div id="stall-bar-fill" class="stall-bar-fill"></div>
+              </div>
+            </div>
+            <div class="bus-lines" aria-hidden="true">
+              <span>↓</span><span>↓</span><span>↓</span><span>↓</span>
+              <span>↓</span><span>↓</span><span>↓</span><span>↓</span>
+            </div>
+            <div id="cores-grid" class="cores-grid"></div>
+          </section>
+
+          <section class="panel panel-memory">
+            <div class="panel-head">
+              <h2>3. Depolar (Bellekler)</h2>
+              <div class="mem-legend">
+                <span class="dot dot-read"></span>Oku
+                <span class="dot dot-write"></span>Yaz
+              </div>
+            </div>
+            <div class="mem-card">
+              <div class="mem-title-row">
+                <h3>📦 Ana Depo — Global / VRAM <span class="tag-amber">DRAM</span></h3>
+                <span id="global-lat-badge" class="mono muted">10 cycle</span>
+              </div>
+              <div id="global-regions" class="regions-stack"></div>
+            </div>
+            <div class="mem-card">
+              <div class="mem-title-row">
+                <h3>🧰 Ortak Masa — Shared <span class="tag-emerald">SRAM</span></h3>
+                <span id="shared-lat-badge" class="mono muted">2 cycle</span>
+              </div>
+              <div id="shared-regions" class="regions-stack"></div>
+            </div>
+            <div class="perf-box mono">
+              <div id="perf-cpu-line">Tek Çekirdek CPU Tahmini: 0 cycle</div>
+              <div id="perf-ops-line">ALU: 0 · VRAM: 0 · Shared: 0</div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
